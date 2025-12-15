@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Time Zone Surfer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(1200px 600px at top, #1a245f, #060b1f);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #e9edff;
+}
+
+.card {
+  width: 900px;
+  max-width: 92%;
+  padding: 48px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #1a245f, #0d1438);
+  box-shadow: 0 40px 120px rgba(0,0,0,.55);
+}
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 24px;
+}
+
+button {
+  background: linear-gradient(135deg, #5fa8ff, #6fffd2);
+  border: none;
+  padding: 18px 30px;
+  border-radius: 18px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #081022;
+  box-shadow: 0 16px 40px rgba(111,255,210,.35);
+  transition: transform .2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.results {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all .6s ease;
+}
+
+.results.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.box {
+  background: rgba(255,255,255,.05);
+  border-radius: 22px;
+  padding: 26px;
+}
+
+.box h2 {
+  margin-top: 0;
+  font-size: 1.6rem;
+}
+
+.time {
+  color: #7fffd4;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+ul {
+  padding-left: 18px;
+  margin: 0;
+}
+
+li {
+  margin-bottom: 8px;
+  color: #b8c1ff;
+}
+
+.footer {
+  margin-top: 32px;
+  text-align: center;
+  color: #8f9aff;
+  font-size: .9rem;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h1>Time Zone Surfer</h1>
+  <button onclick="calculate()">Calculate Best Time Zones</button>
+
+  <div id="results" class="results"></div>
+
+  <div class="footer">
+    Time calculated dynamically from Pacific Time (UTC−8 / UTC−7 DST)
+  </div>
+</div>
+
+<script>
+const offsetCountries = {
+  "-12": ["Baker Island"],
+  "-11": ["American Samoa"],
+  "-10": ["Hawaii"],
+  "-9": ["Alaska"],
+  "-8": ["United States (West)", "Canada (BC)"],
+  "-7": ["United States (Mountain)"],
+  "-6": ["United States (Central)", "Mexico"],
+  "-5": ["United States (East)", "Canada (Ontario)", "Colombia"],
+  "-4": ["Venezuela", "Chile"],
+  "-3": ["Brazil", "Argentina"],
+  "-2": ["South Georgia"],
+  "-1": ["Azores"],
+  "0": ["United Kingdom", "Portugal"],
+  "1": ["Germany", "France", "Spain", "Italy"],
+  "2": ["Greece", "Finland", "South Africa"],
+  "3": ["Turkey", "Saudi Arabia", "Kenya"],
+  "4": ["UAE", "Armenia"],
+  "5": ["Pakistan", "Uzbekistan"],
+  "5.5": ["India", "Sri Lanka"],
+  "6": ["Bangladesh"],
+  "7": ["Thailand", "Vietnam"],
+  "8": ["China", "Singapore"],
+  "9": ["Japan", "South Korea"],
+  "10": ["Australia (East)"],
+  "11": ["Solomon Islands"],
+  "12": ["New Zealand"],
+  "13": ["Tonga"],
+  "14": ["Line Islands"]
+};
+
+function getPacificOffset() {
+  const now = new Date();
+  const jan = new Date(now.getFullYear(), 0, 1);
+  const jul = new Date(now.getFullYear(), 6, 1);
+  return Math.max(jan.getTimezoneOffset(), jul.getTimezoneOffset()) === now.getTimezoneOffset()
+    ? -8
+    : -7;
+}
+
+function calculate() {
+  const results = document.getElementById("results");
+  results.innerHTML = "";
+
+  const utcHour = new Date().getUTCHours();
+  const afternoon = [];
+  const morning = [];
+
+  Object.entries(offsetCountries).forEach(([offset, countries]) => {
+    const localHour = (utcHour + parseFloat(offset) + 24) % 24;
+
+    if (localHour >= 16 && localHour < 17) {
+      afternoon.push(...countries);
+    }
+    if (localHour >= 10 && localHour < 11) {
+      morning.push(...countries);
+    }
+  });
+
+  results.innerHTML = `
+    <div class="box">
+      <h2>Afternoon Regions</h2>
+      <div class="time">4:00 – 5:00 PM</div>
+      <ul>${afternoon.map(c => `<li>${c}</li>`).join("")}</ul>
+    </div>
+    <div class="box">
+      <h2>Morning Regions</h2>
+      <div class="time">10:00 – 11:00 AM</div>
+      <ul>${morning.map(c => `<li>${c}</li>`).join("")}</ul>
+    </div>
+  `;
+
+  results.classList.add("visible");
+}
+</script>
+</body>
+</html>
